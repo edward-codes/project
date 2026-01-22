@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Van Mo Data Officer Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* CSS Variables for a modern, easily changeable theme */
+        :root {
+            --primary-color: #004080;
+            --secondary-color: #005a9c;
+            --bg-color: #f0f4f8;
+            --surface-color: #ffffff;
+            --text-color: #333333;
+            --light-text-color: #ffffff;
+            --danger-color: #e74c3c;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --gradient-bg: linear-gradient(135deg, #004d99, #003366);
+            --overlay-color: rgba(255, 255, 255, 0.7);
+        }
+        .dark-mode {
+            --primary-color: #2196F3;
+            --secondary-color: #0d47a1;
+            --bg-color: #1a1a2e;
+            --surface-color: #2c2c4d;
+            --text-color: #e0e0e0;
+            --light-text-color: #ffffff;
+            --danger-color: #e74c3c;
+            --shadow-color: rgba(255, 255, 255, 0.1);
+            --gradient-bg: linear-gradient(135deg, #1f1f3a, #1a1a2e);
+            --overlay-color: rgba(0, 0, 0, 0.7);
+        }
+        /* Kwa screen kubwa (desktop) */
+body {
+  font-size: 18px;
+  margin: 20px;
+}
+
+/* Kwa simu (screen ndogo) */
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+    margin: 10px;
+  }
+
+  .container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            transition: background 0.5s ease, color 0.5s ease;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            position: relative;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient-bg);
+            color: var(--light-text-color);
+            padding: 15px 30px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            z-index: 1001;
+            position: relative;
+        }
+        .header-title {
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        /* Futa au taja (comment out) sheria hii */
+        /*
+        .profile-section {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: right;
+            gap: 15px;
+        }
+        */
+       
+        .logout-btn {
+            color: var(--light-text-color);
+            text-decoration: none;
+            background: var(--danger-color);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px) scale(1.02);
+        }
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            background-color: var(--secondary-color);
+            overflow-x: hidden;
+            transition: width 0.4s ease, box-shadow 0.4s ease;
+            padding-top: 80px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.2);
+        }
+        .sidebar a {
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 1.1em;
+            color: var(--light-text-color);
+            display: block;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .sidebar a:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: translateX(5px);
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.2em;
+            background: none;
+            border: none;
+            color: var(--light-text-color);
+            cursor: pointer;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        .close-btn:hover {
+            transform: rotate(90deg);
+            color: #ffcccc;
+        }
+        .content {
+            margin: 20px auto;
+            padding: 30px;
+            background: var(--surface-color);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            min-height: 70vh;
+            max-width: 1200px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .back-btn {
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .back-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        .card-section {
+            margin-top: 50px;
+            text-align: center;
+        }
+        .card-section h2 {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+        .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        .card {
+            background: var(--surface-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            flex: 1;
+            min-width: 280px;
+            max-width: 350px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .dark-mode .card {
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.05);
+        }
+        .card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        .dark-mode .card:hover {
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.1);
+        }
+        .card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        .card p {
+            font-size: 0.9em;
+        }
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .form-section input, .form-section textarea, .form-section button {
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+        .form-section input:focus, .form-section textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        .form-section button {
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .form-section button:hover {
+            background: var(--secondary-color);
+        }
+        .theme-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .theme-toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .theme-toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .footer {
+            background: var(--gradient-bg);
+            color: var(--light-text-color);
+            padding: 30px 20px;
+            margin-top: 50px;
+            clear: both;
+            box-shadow: 0 -4px 12px var(--shadow-color);
+        }
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-column {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            text-align: left;
+        }
+        .footer-column h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            border-bottom: 2px solid var(--light-text-color);
+            padding-bottom: 5px;
+        }
+        .footer-column p, .footer-column a {
+            margin: 5px 0;
+            color: var(--light-text-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-column a:hover {
+            color: #f0f0f0;
+            text-decoration: underline;
+        }
+        .footer-copyright {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.9em;
+        }
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .logout-btn {
+                margin-top: 10px;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-column {
+                text-align: center;
+            }
+            .profile-section {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+                order: -1;
+            }
+        }
+        /* New CSS for chat section */
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .comment-card {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-color) 0 4px 12px;
+            border-left: 5px solid var(--primary-color);
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .comment-author {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--primary-color);
+        }
+        .comment-date {
+            font-size: 0.9em;
+            color: var(--light-text-color);
+        }
+        .comment-body {
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        .reply-form-section {
+            display: flex;
+            gap: 10px;
+        }
+        .reply-form-section input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .reply-form-section button {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        /* New Styles for the Chat Layout */
+        .comments-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .comment-form-card {
+            background: var(--surface-color);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-color) 0 4px 12px;
+        }
+        .chat-history {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .chat-message {
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+            display: flex;
+            flex-direction: column;
+        }
+        .client-message {
+            background-color: #e0e0e0;
+            color: #333;
+            text-align: left;
+            margin-right: auto;
+        }
+        .do-message {
+            background-color: var(--primary-color);
+            color: #fff;
+            text-align: right;
+            margin-left: auto;
+        }
+        .message-timestamp {
+            font-size: 0.8em;
+            color: var(--light-text-color);
+            margin-top: 5px;
+        }
+        .dark-mode .client-message {
+            background-color: #444;
+            color: #f1f1f1;
+        }
+
+        /* Updated styles for delete button */
+        .delete-comment-btn {
+            background-color: var(--danger-color);
+            color: var(--light-text-color);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px; /* More rounded */
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.8em;
+            font-weight: 600; /* Bolder text */
+            align-self: flex-end;
+            transition: background-color 0.3s ease;
+        }
+        .delete-comment-btn:hover {
+            background-color: #c0392b; /* A darker red on hover */
+        }
+        
+        /* New Styles for Menu Bar */
+        .menu-bar {
+            background-color: var(--primary-color);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--light-text-color);
+            box-shadow: 0 2px 5px var(--shadow-color);
+            margin-top: 10px;
+        }
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.4s ease;
+        }
+        .menu-toggle .line {
+            width: 25px;
+            height: 3px;
+            background-color: var(--light-text-color);
+            transition: all 0.4s ease;
+        }
+        .menu-toggle.active .line:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+        .menu-toggle.active .line:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.active .line:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+        /* Hide the old open button */
+        .open-btn {
+            display: none;
+        }
+
+        /* Modal for alerts */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1002;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: var(--overlay-color);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            max-width: 400px;
+            text-align: center;
+            animation: modalFadeIn 0.3s ease-in-out forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-content h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        .modal-content p {
+            margin-bottom: 20px;
+        }
+        .modal-content button {
+            background-color: var(--primary-color);
+            color: var(--light-text-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="alert-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <p id="modal-message"></p>
+            <button onclick="closeModal()">OK</button>
+        </div>
+    </div>
+    
+    <header class="header">
+    <div class="header-title">Van Mo Data Officer Portal</div>
+    <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+</header>
+
+    <div class="menu-bar">
+        <div class="menu-toggle" id="menu-toggle-btn" onclick="toggleSidebar()">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </div>
+
+    <div id="sidebar" class="sidebar">
+        <button class="close-btn" onclick="toggleSidebar()">X</button>
+        <a href="#" data-page="home" onclick="showPage('home')">🏠 Home</a>
+        <a href="#" data-page="comments" onclick="showPage('comments')">💬 Comments</a>
+        <a href="#" data-page="upload" onclick="showPage('upload')">📑 Upload Documents</a>
+        <a href="#" data-page="settings" onclick="showPage('settings')">⚙ Settings</a>
+    </div>
+
+    <div id="content" class="content">
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>Contact Us</h3>
+                <p>Email: <a href="mailto:info@vanmotz.com">info@vanmotz.com</a></p>
+                <p>Phone: <a href="tel:+255222130505">+255 22 213 0505</a></p>
+            </div>
+            <div class="footer-column">
+                <h3>Address</h3>
+                <p><a href="https://www.vanmotz.com" target="_blank">www.vanmotz.com</a></p>
+                <p>P.O.Box 80698, Dar es Salaam</p>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            &copy; Copyright Reserved. All rights reserved.
+        </div>
+    </footer>
+
+    <script type="text/javascript">
+        // ------------------ SUPABASE INITIALIZATION -------------------
+        const SUPABASE_URL = 'https://uemnewipnevgcjqhtbln.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlbW5ld2lwbmV2Z2NqcWh0YmxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkzNDk0NzMsImV4cCI6MjA3NDkyNTQ3M30.70vzV5Bm19koMhzilApYz6n2VMlHYTAAoLCurOtCAiU';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // ----------------------------------------------------------------
+
+        // Custom alert modal functions
+        window.showAlert = function(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('alert-modal').style.display = 'flex';
+        };
+
+        window.closeModal = function() {
+            document.getElementById('alert-modal').style.display = 'none';
+        };
+
+        // --- PAGE RENDERING AND NAVIGATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home'); // Show the home page on initial load
+        });
+        
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggleBtn = document.getElementById('menu-toggle-btn');
+            const isSidebarOpen = sidebar.style.width === "250px";
+            sidebar.style.width = isSidebarOpen ? "0" : "250px";
+            menuToggleBtn.classList.toggle('active', !isSidebarOpen);
+        }
+
+        window.logout = function() {
+            localStorage.removeItem('isAuthenticated');
+            // Redirect to form2.html after logout
+            window.location.href = 'form2.html';
+        };
+
+        window.showPage = function(page) {
+            const contentDiv = document.getElementById('content');
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.style.width === "250px") {
+                toggleSidebar();
+            }
+
+            let pageContent = '';
+            let backButton = '';
+
+            if (page !== 'home') {
+                backButton = `<button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Menu</button>`;
+            }
+            
+            if (page === 'home') {
+                pageContent = `
+                    <div class="home-section">
+                        <h2>Welcome, Data Officer! 👋</h2>
+                        <p>Welcome to your portal. Your role is vital in ensuring our clients have access to accurate and timely documentation. Please use this portal to upload new reports and manage communications efficiently.</p>
+                        <div class="card-section">
+                            <h2>Our Core Strengths</h2>
+                            <div class="card-container">
+                                <div class="card">
+                                    <h3>A Trusted Business Partner</h3>
+                                    <p>We've built a strong reputation by consistently delivering reliable and secure solutions to our clients. Our unwavering commitment to excellence is what earns us trust and confidence across various industries. Your success is our mission.</p>
+                                </div>
+                                <div class="card">
+                                    <h3>Extensive Regional Reach</h3>
+                                    <p>Operating from Dar es Salaam, we are a key logistics hub for Eastern and Central Africa. With a powerful fleet of over 100 trucks, we handle cross-border transport efficiently, linking businesses to critical markets in countries like Zambia, DR Congo, Rwanda, and Uganda. We make regional trade seamless.</p>
+                                </div>
+                                <div class="card">
+                                    <h3>An Experienced and Dedicated Team</h3>
+                                    <p>Our greatest asset is our team of highly skilled professionals. From expert drivers to logistics specialists, we're all dedicated to providing exceptional service. Their collective knowledge helps us solve complex logistical challenges and guarantees the secure, timely delivery of your goods, providing you with total peace of mind.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (page === 'upload') {
+                pageContent = `
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                        <h2 style="font-size: 1.8em; margin-top: 10px; color: var(--primary-color);">Upload New Report</h2>
+                        <p style="max-width: 600px; color: var(--text-color);">Securely upload and link a new document to a client's account by providing their email and the report details below.</p>
+                        <div class="card" style="width: 100%; max-width: 500px; text-align: left; padding: 40px;">
+                            <form id="upload-form" class="form-section">
+                                <label for="client-email" style="font-weight: 600;">Client's Email</label>
+                                <input type="email" id="client-email" placeholder="client@example.com" required>
+                                
+                                <label for="report-title" style="font-weight: 600;">Report Title</label>
+                                <input type="text" id="report-title" placeholder="e.g., Q3 Financial Report" required>
+                                
+                                <label for="report-file" style="font-weight: 600;">Select Report File</label>
+                                <input type="file" id="report-file" required>
+                                
+                                <button type="submit" style="font-weight: 600; font-size: 1em; margin-top: 20px;">
+                                    Upload Document
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            } else if (page === 'comments') {
+                pageContent = `
+                    <div class="comments-section">
+                        <h2>💬 Client Comments & Replies</h2>
+                        <div class="comment-form-card">
+                            <h3 style="margin-top:0;">Send a New Comment</h3>
+                            <form id="comment-form" class="form-section">
+                                <label for="comment-email" style="font-weight: 600;">Client's Email</label>
+                                <input type="email" id="comment-email" placeholder="client@example.com" required>
+                                
+                                <label for="comment-text" style="font-weight: 600;">Your Comment</label>
+                                <textarea id="comment-text" rows="4" placeholder="Type your message here..." required></textarea>
+                                
+                                <button type="submit" style="font-weight: 600;">Send Comment</button>
+                            </form>
+                        </div>
+                        
+                        <div class="comment-history-card">
+                            <h3>Comment History (Chat)</h3>
+                            <div id="chat-history" class="chat-history">
+                                <div style="text-align:center; padding: 20px;">This is a static placeholder. Comments would appear here.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (page === 'settings') {
+                pageContent = `
+                    <div class="settings-section">
+                        <h2>⚙ Settings</h2>
+                        <p>Customize your portal experience.</p>
+                        <div class="theme-options">
+                            <span>Light Mode</span>
+                            <label class="theme-toggle-switch">
+                                <input type="checkbox" id="theme-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span>Dark Mode</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            contentDiv.innerHTML = backButton + pageContent;
+
+            // Handle forms dynamically
+            if (page === 'upload') {
+                document.getElementById('upload-form').addEventListener('submit', uploadDocument);
+            }
+            if (page === 'comments') {
+                document.getElementById('comment-form').addEventListener('submit', sendComment);
+            }
+            if (page === 'settings') {
+                const toggle = document.getElementById('theme-toggle');
+                const theme = localStorage.getItem('theme');
+                if (theme === 'dark-mode') {
+                    document.body.classList.add('dark-mode');
+                    toggle.checked = true;
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    toggle.checked = false;
+                }
+                toggle.onchange = (e) => {
+                    if (e.target.checked) {
+                        document.body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark-mode');
+                    } else {
+                        document.body.classList.remove('dark-mode');
+                        localStorage.removeItem('theme');
+                    }
+                };
+            }
+        }
+
+        // --- SUPABASE DATA FUNCTIONS ---
+        async function uploadDocument(e) {
+            e.preventDefault();
+            const clientEmail = document.getElementById('client-email').value;
+            const reportTitle = document.getElementById('report-title').value;
+            const reportFile = document.getElementById('report-file').files[0];
+
+            if (!reportFile) {
+                showAlert('Error', 'Please select a file to upload.');
+                return;
+            }
+            
+            try {
+                // 1. Upload the file to Supabase Storage (assuming a 'reports' bucket exists)
+                const filePath = `public/${clientEmail}/${Date.now()}_${reportFile.name}`;
+                const { data: uploadData, error: uploadError } = await supabase.storage
+                    .from('reports') 
+                    .upload(filePath, reportFile, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+
+                if (uploadError) throw uploadError;
+
+                // 2. Insert the report metadata into the 'reports' table
+                const publicURL = `${SUPABASE_URL}/storage/v1/object/public/reports/${filePath}`;
+                const { error: insertError } = await supabase
+                    .from('reports')
+                    .insert({ 
+                        client_email: clientEmail, 
+                        title: reportTitle, 
+                        file_path: publicURL, 
+                        uploaded_by: 'Data Officer' // You might want to get this from authentication
+                    });
+
+                if (insertError) throw insertError;
+
+                showAlert('Success', `Document "${reportTitle}" for client "${clientEmail}" was successfully uploaded and logged in the database.`);
+                document.getElementById('upload-form').reset();
+
+            } catch (error) {
+                console.error('Upload Error:', error);
+                showAlert('Error', `Upload failed: ${error.message || 'Check console for details.'}`);
+            }
+        }
+
+        async function sendComment(e) {
+            e.preventDefault();
+            const commentEmail = document.getElementById('comment-email').value;
+            const commentText = document.getElementById('comment-text').value;
+
+            if (!commentEmail || !commentText) {
+                showAlert('Error', 'Please fill in both the client email and your comment.');
+                return;
+            }
+
+            try {
+                // Insert the comment into the 'comments' table
+                const { error: insertError } = await supabase
+                    .from('comments')
+                    .insert({ 
+                        client_email: commentEmail, 
+                        message: commentText, 
+                        sender_type: 'Data Officer'
+                    });
+
+                if (insertError) throw insertError;
+
+                showAlert('Success', `Comment for client "${commentEmail}" was successfully sent and logged.`);
+                document.getElementById('comment-form').reset();
+
+            } catch (error) {
+                console.error('Comment Send Error:', error);
+                showAlert('Error', `Sending comment failed: ${error.message || 'Check console for details.'}`);
+            }
+        }
+    </script>
+</body>
+</html>

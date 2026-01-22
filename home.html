@@ -1,0 +1,3116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanmo Logistics - Your Freight Forwarding Partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* CSS Variables for a modern, easily changeable theme */
+        :root {
+            --primary-color: #004080;
+            --secondary-color: #005a9c;
+            --accent-color: #FF6B00;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-color: #2d3748;
+            --light-text-color: #ffffff;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --gradient-bg: linear-gradient(135deg, #004d99, #003366);
+            --overlay-color: rgba(0, 0, 0, 0.5);
+            --card-gradient: linear-gradient(135deg, #ffffff, #f1f8ff);
+        }
+
+        .dark-mode {
+            --primary-color: #4dabf7;
+            --secondary-color: #339af0;
+            --accent-color: #ff922b;
+            --bg-color: #1a1a2e;
+            --surface-color: #2c2c4d;
+            --text-color: #e9ecef;
+            --light-text-color: #ffffff;
+            --danger-color: #ff6b6b;
+            --success-color: #51cf66;
+            --warning-color: #ffd43b;
+            --shadow-color: rgba(255, 255, 255, 0.05);
+            --gradient-bg: linear-gradient(135deg, #1f1f3a, #1a1a2e);
+            --overlay-color: rgba(0, 0, 0, 0.7);
+            --card-gradient: linear-gradient(135deg, #2c2c4d, #3c3c5a);
+        }
+
+        /* Base styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            transition: background 0.5s ease, color 0.5s ease;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            position: relative;
+            font-size: 16px;
+        }
+
+        /* Phone */
+        @media (max-width: 600px) {
+            body {
+                font-size: 14px;
+                margin: 10px;
+            }
+        }
+
+        /* --- NEW STYLES FOR ANIMATED BACKGROUND TEXT --- */
+        @keyframes text-fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-section {
+            width: 100%;
+            height: 70vh;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+            margin-top: -1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hero-section::before,
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 120vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+            animation-fill-mode: forwards;
+        }
+
+        /* First image sliding */
+        .hero-section::before {
+            background-image: url('https://vanmotz.com/wp-content/uploads/2024/07/11-copy-1920x950.jpg');
+            animation: slideFirst 40s linear infinite;
+        }
+
+        /* Second image sliding and fading in */
+        .hero-section::after {
+            background-image: url('https://vanmotz.com/wp-content/uploads/2024/02/pexels-sascha-hormel-1095814-e1706866638779-1-1920x950.jpg');
+            opacity: 0;
+            animation: fadeSlideSecond 40s ease-in-out infinite;
+        }
+
+        /* Keyframes for first image sliding */
+        @keyframes slideFirst {
+            0%, 40% { background-position: 100% 30%; opacity: 1; }
+            50%, 90% { background-position: 0% 30%; opacity: 0; }
+            100% { background-position: 100% 30%; opacity: 1; }
+        }
+
+        /* Keyframes for second image fade-in and slide */
+        @keyframes fadeSlideSecond {
+            0%, 40% { opacity: 0; background-position: 100% 30%; }
+            50%, 90% { opacity: 1; background-position: 0% 30%; }
+            100% { opacity: 0; background-position: 100% 30%; }
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay-color);
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: relative;
+            z-index: 3;
+            max-width: 1200px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .hero-text {
+            color: var(--light-text-color);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+            animation: text-fade-in-up 1.5s ease-out 0.5s forwards;
+            opacity: 0;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-text p {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-weight: 400;
+            margin-top: 0;
+            white-space: normal;
+            overflow: visible;
+            max-width: 800px;
+        }
+        
+        #animated-text {
+            opacity: 0;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 {
+                font-size: 2.2em;
+            }
+            .hero-text p {
+                font-size: 1.1em;
+            }
+        }
+
+        /* --- END NEW STYLES --- */
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gradient-bg);
+            color: var(--light-text-color);
+            padding: 15px 5vw;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            position: sticky;
+            top: 0;
+            z-index: 998;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            height: 70px;
+            width: auto;
+            border-radius: 50%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: var(--light-text-color);
+            transition: transform 0.2s ease;
+            margin-right: -10px;
+        }
+
+        .notification-bell:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -15px;
+            background-color: var(--danger-color);
+            color: var(--light-text-color);
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.6em;
+            font-weight: bold;
+            min-width: 15px;
+            text-align: center;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+
+        .logout-btn {
+            color: var(--light-text-color);
+            text-decoration: none;
+            background: var(--danger-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            background-color: var(--secondary-color);
+            overflow-x: hidden;
+            transition: width 0.4s ease, box-shadow 0.4s ease;
+            padding-top: 80px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .dark-mode .sidebar {
+            box-shadow: 4px 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar a {
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 1.1em;
+            color: var(--light-text-color);
+            display: block;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .sidebar a:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: translateX(5px);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5em;
+            background: none;
+            border: none;
+            color: var(--light-text-color);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .open-btn {
+            font-size: 1.2em;
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .open-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Content Styles */
+        .content {
+            margin: 20px 5vw;
+            padding: 30px;
+            background: var(--surface-color);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            min-height: 70vh;
+            max-width: 1200px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-in-out forwards;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .content.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        @media (min-width: 1240px) {
+            .content {
+                margin: 20px auto;
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .back-btn {
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+            text-align: center;
+        }
+
+        .back-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* ===== ENHANCED CARD STYLES ===== */
+        .card-section {
+            margin-top: 40px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+            font-size: 2.2em;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--accent-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: var(--card-gradient);
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .card h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+        
+        .card p {
+            font-size: 1em;
+            line-height: 1.7;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .card-icon {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* Enhanced Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .service-card {
+            background: var(--card-gradient);
+            border-radius: 15px;
+            padding: 30px 25px;
+            box-shadow: 0 6px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px var(--shadow-color);
+        }
+
+        .service-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* Enhanced Quick Access Section */
+        .quick-access {
+            margin-top: 50px;
+        }
+
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .quick-access-card {
+            background: var(--card-gradient);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .quick-access-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px var(--shadow-color);
+            background: var(--primary-color);
+            color: var(--light-text-color);
+        }
+
+        .quick-access-card:hover .quick-access-icon {
+            color: var(--light-text-color);
+        }
+
+        .quick-access-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+        }
+
+        /* Rotating Logo */
+        .rotate-3d {
+            width: 180px;
+            height: auto;
+            display: block;
+            margin: 30px auto;
+            animation: rotateClockwise 8s linear infinite;
+            transform-origin: center center;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
+        }
+
+        @keyframes rotateClockwise {
+            from {
+                transform: rotateY(0deg);
+            }
+            to {
+                transform: rotateY(360deg);
+            }
+        }
+
+        /* File List Styles */
+        .content-section {
+            padding: 30px;
+            background: var(--surface-color);
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .file-list,
+        .comments-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .file-list li,
+        .comments-list li {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        @media (min-width: 600px) {
+            .file-list li,
+            .comments-list li {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .file-list li:hover,
+        .comments-list li:hover {
+            background: #e1e8f0;
+            transform: translateX(5px);
+        }
+
+        .dark-mode .file-list li,
+        .dark-mode .comments-list li {
+            background: #3c3c5a;
+        }
+
+        .dark-mode .file-list li:hover,
+        .dark-mode .comments-list li:hover {
+            background: #4a4a6b;
+        }
+
+        .file-list .download-btn {
+            color: white;
+            border: none;
+            background: #007bff;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+            text-align: center;
+        }
+
+        .comments-list .delete-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+            margin-left: 0;
+            margin-top: 10px;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+        }
+
+        @media (min-width: 600px) {
+            .comments-list .delete-btn {
+                margin-left: 20px;
+                margin-top: 0;
+            }
+        }
+
+        .file-list .download-btn:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .comments-list .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .delete-selected-btn {
+            background: var(--danger-color);
+            color: var(--light-text-color);
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+        }
+
+        @media (min-width: 600px) {
+            .delete-selected-btn {
+                width: auto;
+                display: inline-block;
+            }
+        }
+
+        .delete-selected-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .dark-mode .loader {
+            border-left-color: var(--light-text-color);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .theme-toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Comment Section Styles */
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: vertical;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .comment-form button {
+            padding: 0.7rem 1.4rem;
+            border: none;
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (min-width: 600px) {
+            .comment-form button {
+                width: auto;
+                align-self: flex-start;
+            }
+        }
+
+        .comment-form button:hover {
+            background: var(--secondary-color);
+        }
+
+        #delete-all-comments-btn {
+            background: var(--danger-color);
+            margin-top: 20px;
+            padding: 0.7rem 1.4rem;
+            border: none;
+            color: var(--light-text-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: 600;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (min-width: 600px) {
+            #delete-all-comments-btn {
+                width: auto;
+                display: inline-block;
+            }
+        }
+
+        #delete-all-comments-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Footer Styles */
+        .footer {
+            background: var(--gradient-bg);
+            color: var(--light-text-color);
+            padding: 40px 5vw;
+            margin-top: 50px;
+            clear: both;
+            box-shadow: 0 -4px 12px var(--shadow-color);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-column {
+            flex: 1 1 180px;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .footer-column h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            border-bottom: 2px solid var(--light-text-color);
+            padding-bottom: 5px;
+        }
+
+        .footer-column p,
+        .footer-column a {
+            margin: 5px 0;
+            color: var(--light-text-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-column a:hover {
+            color: #f0f0f0;
+            text-decoration: underline;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 0.9em;
+        }
+
+        /* Back to Top Button */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 8px var(--shadow-color);
+            display: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 999;
+        }
+
+        #back-to-top:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Success Message Styling (Toast) */
+        #success-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #3498db;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: none;
+            transition: opacity 0.5s ease-in-out;
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        /* Client Request Form Styles */
+        #content.client-request-page {
+            background-image: none !important;
+            background-color: var(--surface-color);
+        }
+
+        .client-request-form {
+            background: var(--bg-color);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .dark-mode .client-request-form {
+            background: #2c2c4d;
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.05);
+        }
+
+        .client-request-form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .dark-mode .client-request-form label {
+            color: var(--light-text-color);
+        }
+
+        .client-request-form input[type="text"],
+        .client-request-form input[type="email"],
+        .client-request-form textarea,
+        .client-request-form select,
+        .client-request-form input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .client-request-form input[type="text"]:focus,
+        .client-request-form input[type="email"]:focus,
+        .client-request-form textarea:focus,
+        .client-request-form input[type="number"]:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.2);
+        }
+
+        .dark-mode .client-request-form input[type="text"],
+        .dark-mode .client-request-form input[type="email"],
+        .dark-mode .client-request-form textarea,
+        .dark-request-form input[type="number"] {
+            background: #3c3c5a;
+            color: var(--light-text-color);
+            border-color: #555;
+        }
+
+        .dark-mode .client-request-form input[type="text"]:focus,
+        .dark-mode .client-request-form input[type="email"]:focus,
+        .dark-mode .client-request-form textarea:focus,
+        .dark-mode .client-request-form input[type="number"]:focus {
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.4);
+        }
+
+        .client-request-form .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .client-request-form .checkbox-container input {
+            width: auto;
+            margin-right: 10px;
+            min-width: 20px;
+            min-height: 20px;
+        }
+
+        .client-request-form .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 600px) {
+            .client-request-form .form-actions {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .client-request-form .form-actions button {
+            padding: 12px 25px;
+            border: none;
+            background: var(--primary-color);
+            color: var(--light-text-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+            font-size: 1em;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .client-request-form .form-actions button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .client-request-form .print-btn {
+            background: #27ae60;
+        }
+
+        .client-request-form .print-btn:hover {
+            background: #2ecc71;
+        }
+
+        .print-summary {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.8;
+            background: var(--bg-color);
+            display: none;
+        }
+
+        .dark-mode .print-summary {
+            background: #3c3c5a;
+            border-color: #555;
+        }
+
+        .print-summary h3 {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .dark-mode .print-summary h3 {
+            border-bottom: 2px solid var(--light-text-color);
+            color: var(--light-text-color);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .print-summary,
+            .print-summary * {
+                visibility: visible;
+            }
+
+            .print-summary {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                border: none;
+                box-shadow: none;
+                background: none;
+                color: black;
+            }
+
+            .print-summary h3 {
+                border-bottom: 2px solid black;
+                color: black;
+            }
+
+            .print-btn,
+            .back-btn {
+                display: none !important;
+            }
+        }
+
+        /* --- ENHANCED PARTNERS SECTION STYLES --- */
+        
+        .partners-section {
+            margin-top: 40px;
+            padding: 40px 0;
+            background: var(--surface-color);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            overflow: hidden;
+        }
+
+        .partners-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .partners-intro {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+            justify-items: center;
+        }
+
+        .partner-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+            padding: 20px;
+            border-radius: 10px;
+            background: var(--bg-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .partner-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .partner-logo-container {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .partner-logo {
+            max-height: 90px;
+            max-width: 180px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            filter: none !important;
+            opacity: 1 !important;
+            transition: transform 0.3s ease;
+        }
+
+        .partner-item:hover .partner-logo {
+            transform: scale(1.05);
+        }
+
+        .partner-name {
+            margin-top: 10px;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        .partners-info {
+            margin-top: 50px;
+            padding: 30px;
+            background: var(--bg-color);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .partners-info h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .partners-info h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        .partners-info ul {
+            padding-left: 20px;
+            margin: 20px 0;
+        }
+
+        .partners-info li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .partners-info a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .partners-info a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        /* Vanmo Map Section */
+        .vanmo-map-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .vanmo-map {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+        }
+
+        /* News/Blog Section */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .news-card {
+            background: var(--surface-color);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px var(--shadow-color);
+            transition: transform 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .news-content {
+            padding: 20px;
+        }
+
+        .news-date {
+            font-size: 0.8em;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        /* Contact Form Enhancements */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .contact-info {
+            background: var(--surface-color);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px var(--shadow-color);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Button Improvements */
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Upload Documents Styles */
+        .upload-section {
+            margin-top: 40px;
+            padding: 40px;
+            background: var(--surface-color);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .upload-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .upload-form {
+            background: var(--bg-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        .upload-form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .upload-form input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .upload-form input[type="file"]:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 90, 156, 0.2);
+        }
+
+        .dark-mode .upload-form input[type="file"] {
+            background: #3c3c5a;
+            color: var(--light-text-color);
+            border-color: #555;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: var(--text-color);
+        }
+
+        .file-size-warning {
+            color: var(--warning-color);
+            font-weight: 500;
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .upload-actions button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+            font-size: 1em;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .confirm-btn {
+            background: var(--success-color);
+            color: var(--light-text-color);
+        }
+
+        .confirm-btn:hover {
+            background: #2ecc71;
+            transform: translateY(-2px);
+        }
+
+        .cancel-btn {
+            background: var(--danger-color);
+            color: var(--light-text-color);
+        }
+
+        .cancel-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .uploaded-files {
+            margin-top: 40px;
+        }
+
+        .uploaded-files h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* --- Mobile Specific Overrides --- */
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 4vw;
+                flex-wrap: wrap;
+            }
+
+            .header-left, .header-right {
+                flex: 1;
+                min-width: 50%;
+            }
+            
+            .header-right {
+                justify-content: flex-end;
+            }
+
+            .logo {
+                height: 50px;
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .logout-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9em;
+            }
+
+            .sidebar {
+                padding-top: 10px;
+            }
+
+            .sidebar:not([style*="width: 0"]) {
+                width: 75vw !important;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-access-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .footer-column {
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                padding-bottom: 10px;
+            }
+
+            .footer-column:last-child {
+                border-bottom: none;
+            }
+
+            .client-request-form {
+                padding: 20px;
+            }
+
+            .partners-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 20px;
+            }
+            
+            .partner-logo-container {
+                height: 100px;
+                padding: 10px;
+            }
+            
+            .partner-logo {
+                max-height: 70px;
+            }
+            
+            .partners-info {
+                padding: 20px;
+            }
+
+            .upload-section {
+                padding: 20px;
+            }
+
+            .upload-form {
+                padding: 20px;
+            }
+
+            .upload-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            
+            .partner-logo-container {
+                height: 80px;
+            }
+            
+            .partner-logo {
+                max-height: 60px;
+            }
+            
+            .partner-item {
+                padding: 15px;
+            }
+        }
+
+        /* --- NEW STYLES FOR REAL-TIME NOTIFICATIONS --- */
+        .notification-popup {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--surface-color);
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            max-width: 350px;
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification-popup.show {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            font-size: 1.5em;
+            color: var(--accent-color);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .notification-message {
+            font-size: 0.9em;
+            color: var(--text-color);
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: var(--text-color);
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .notification-close:hover {
+            opacity: 1;
+        }
+
+        .notification-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .notification-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notification-btn.view {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .notification-btn.dismiss {
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-left">
+            <button class="open-btn" title="Open Menu">☰</button>
+        </div>
+        <img src="https://vanmotz.com/wp-content/uploads/2024/07/cropped-vanmologo-300x300.png" alt="Vanmo Logo" class="logo">
+        
+        <div class="header-right">
+            <div id="notification-bell-container">
+                <div id="notification-bell" class="notification-bell" title="Unread Items">
+                    <span style="font-size: 1.1em; line-height: 0;">🔔</span>
+                    <span id="notification-badge" class="notification-badge">0</span>
+                </div>
+            </div>
+            <a href="form.html" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="hero-section">
+        <div class="hero-overlay">
+            <div class="hero-text">
+                <h1>Driving East Africa Forward</h1>
+                <p>
+                    <span id="animated-text"></span>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div id="success-message" style="display: none;"></div>
+
+    <div id="sidebar" class="sidebar">
+        <button class="close-btn">&times;</button>
+        <a href="#" data-page="home">🏠 Home</a>
+        <a href="#" data-page="documents">📁 Documents</a>
+        <a href="#" data-page="upload-documents">📤 Upload Documents</a>
+        <a href="#" data-page="reports">📑 Reports</a>
+        <a href="#" data-page="comments">💬 Comments</a>
+        <a href="#" data-page="client-request">🚚 Client Request</a>
+        <a href="#" data-page="services">🛠️ Our Services</a>
+        <a href="#" data-page="news">📰 News & Updates</a>
+        <a href="#" data-page="contact">📞 Contact Us</a>
+        <a href="#" data-page="settings">⚙ Settings</a>
+    </div>
+
+    <div id="content" class="content">
+    </div>
+
+    <button onclick="scrollToTop()" id="back-to-top" title="Go to top">↑</button>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>Contact Us</h3>
+                <p>Email: <a href="mailto:info@vanmotz.com">info@vanmotz.com</a></p>
+                <p>Phone: <a href="tel:+255222130505">+255 22 213 0505</a></p>
+            </div>
+            <div class="footer-column">
+                <h3>Address</h3>
+                <p><a href="https://www.vanmotz.com" target="_blank">www.vanmotz.com</a></p>
+                <p>P.O.Box 80698, Dar es Salaam</p>
+            </div>
+            <div class="footer-column">
+                <h3>Services</h3>
+                <p>Road Freight</p>
+                <p>Logistics Solutions</p>
+                <p>Warehousing</p>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            &copy; Copyright Reserved. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // --- Supabase Client Initialization ---
+        const SUPABASE_URL = "https://pzlvjwlhuvdavwobvufl.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6bHZqd2xodXZkYXZ3b2J2dWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NDUxMTAsImV4cCI6MjA3NDUyMTExMH0.IbYMiAK0QxFVhPoG9VQabwnnEfQhpr1hBZZUCfJ41sk";
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let CURRENT_CLIENT_ID = null;
+
+        async function initializeClientIdentity() {
+            const {
+                data: {
+                    user
+                }
+            } = await supabase.auth.getUser();
+
+            if (user) {
+                CURRENT_CLIENT_ID = user.id;
+                console.log(`Authenticated as user: ${CURRENT_CLIENT_ID}`);
+                return true;
+            } else {
+                CURRENT_CLIENT_ID = '00000000-0000-0000-0000-000000000001';
+                console.warn("No active Supabase session found. Using mock client ID.");
+                return false;
+            }
+        }
+
+        const dummyReportsData = [{
+            id: '1',
+            name: 'MOCK: Shipping Report #1 (API Failed fallback)',
+            downloadUrl: '#'
+        }];
+
+        const dummyDocumentsData = [{
+            id: '1',
+            name: 'MOCK: Project Document #1 (API Failed fallback)',
+            downloadUrl: '#'
+        }];
+
+        const elements = {
+            sidebar: document.getElementById('sidebar'),
+            openBtn: document.querySelector('.open-btn'),
+            closeBtn: document.querySelector('.close-btn'),
+            content: document.getElementById('content'),
+            backToTopBtn: document.getElementById('back-to-top'),
+            successMessage: document.getElementById('success-message')
+        };
+
+        let clientRequestData = {};
+        let selectedFile = null;
+
+        function toggleSidebar() {
+            elements.sidebar.style.width = window.innerWidth <= 768 ? '75vw' : '250px';
+        }
+
+        function closeSidebar() {
+            elements.sidebar.style.width = '0';
+        }
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // --- Notification Badge Functions ---
+        function updateNotificationBadge() {
+            const docCount = parseInt(localStorage.getItem('unreadDocumentsCount') || '0');
+            const reportCount = parseInt(localStorage.getItem('unreadReportsCount') || '0');
+            const totalUnread = docCount + reportCount;
+            const badge = document.getElementById('notification-badge');
+
+            if (totalUnread > 0) {
+                badge.textContent = totalUnread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+                badge.textContent = '0';
+            }
+        }
+
+        async function setInitialUnreadCounts() {
+            try {
+                const documents = await fetchData('documents'); 
+                const reports = await fetchData('reports');
+
+                localStorage.setItem('unreadDocumentsCount', documents.length);
+                localStorage.setItem('unreadReportsCount', reports.length);
+
+            } catch (e) {
+                console.error("Failed to set initial unread counts:", e);
+                localStorage.setItem('unreadDocumentsCount', '0');
+                localStorage.setItem('unreadReportsCount', '0');
+            }
+            updateNotificationBadge();
+        }
+
+        function markCategoryAsRead(category) {
+            if (category === 'documents') {
+                localStorage.setItem('unreadDocumentsCount', '0');
+            } else if (category === 'reports') {
+                localStorage.setItem('unreadReportsCount', '0');
+            }
+            updateNotificationBadge();
+        }
+
+        // --- Core Supabase Fetch/Delete Function ---
+        async function deleteItem(tableName, id) {
+            if (!CURRENT_CLIENT_ID) {
+                throw new Error("Cannot delete: Client ID not available.");
+            }
+            
+            const {
+                error
+            } = await supabase
+                .from(tableName)
+                .delete()
+                .eq('id', Number(id))
+                .eq('client_id', CURRENT_CLIENT_ID)
+                .select(); 
+
+            if (error) {
+                console.error(`Supabase DELETE failed for ${tableName} ID ${id}.`, error);
+                throw new Error(`Failed to delete item: ${error.message}`);
+            }
+
+            return true;
+        }
+
+        window.deleteComment = async function (buttonElement, id) {
+            if (!confirm('Are you sure you want to permanently delete this comment?')) return;
+
+            try {
+                await deleteItem('comments', Number(id)); 
+                const listItem = buttonElement.closest('li');
+                if (listItem) {
+                    listItem.remove();
+                }
+
+                elements.successMessage.textContent = 'Comment permanently deleted successfully.';
+                elements.successMessage.style.display = 'block';
+                setTimeout(() => {
+                    elements.successMessage.style.display = 'none';
+                }, 2000);
+
+            } catch (error) {
+                alert(`Comment deletion failed! Please try again later. Error: ${error.message}`);
+            }
+        };
+
+        window.deleteSelectedItems = async function (tableName) {
+            let listId;
+            if (tableName === 'documents') {
+                listId = 'documents-list';
+            } else if (tableName === 'reports') {
+                listId = 'reports-list';
+            } else if (tableName === 'client_requests') {
+                listId = 'requests-list';
+            } else {
+                console.error('Invalid table name for bulk deletion:', tableName);
+                return;
+            }
+
+            const list = document.getElementById(listId);
+            if (!list) return;
+
+            const selectedCheckboxes = list.querySelectorAll('input[type="checkbox"]:checked');
+            const idsToDelete = Array.from(selectedCheckboxes).map(checkbox => checkbox.dataset.itemId);
+
+            if (idsToDelete.length === 0) {
+                alert(`Please select item(s) to delete from ${tableName}.`);
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to permanently delete ${idsToDelete.length} selected item(s) from ${tableName}? THIS ACTION CANNOT BE UNDONE.`)) {
+                return;
+            }
+
+            elements.successMessage.textContent = 'Permanently deleting selected items...';
+            elements.successMessage.style.display = 'block';
+
+            let successfulDeletes = 0;
+
+            for (const id of idsToDelete) {
+                try {
+                    const success = await deleteItem(tableName, Number(id)); 
+                    if (success) {
+                        successfulDeletes++;
+                        const checkbox = list.querySelector(`input[data-item-id="${id}"]`);
+                        if (checkbox) {
+                            const liToRemove = checkbox.closest('li');
+                            if (liToRemove) {
+                                liToRemove.remove();
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Failed to delete ID ${id}:`, error);
+                    alert(`Failed to delete item ${id}. Please check the console for details.`);
+                }
+            }
+
+            elements.successMessage.textContent = `${successfulDeletes} item(s) permanently deleted successfully from ${tableName}.`;
+            setTimeout(() => {
+                elements.successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        window.deleteAllComments = async function () {
+            if (!confirm("Are you sure you want to clear all comments? (This action is client-side only)")) {
+                return;
+            }
+
+            elements.successMessage.textContent = 'Comments cleared successfully.';
+            elements.successMessage.style.display = 'block';
+            setTimeout(() => {
+                elements.successMessage.style.display = 'none';
+            }, 3000);
+
+            renderCommentsPage(elements.content);
+        };
+
+        // --- Data Access Functions ---
+        async function fetchData(tableName) {
+            if (!CURRENT_CLIENT_ID) return [];
+
+            try {
+                const {
+                    data,
+                    error
+                } = await supabase
+                    .from(tableName)
+                    .select('*')
+                    .eq('client_id', CURRENT_CLIENT_ID);
+
+                if (error) {
+                    console.error(`Supabase API failed for table ${tableName}:`, error);
+                    throw new Error(`Failed to fetch data: ${error.message}.`);
+                }
+
+                return data || [];
+
+            } catch (error) {
+                console.error(`Fetch error for ${tableName}:`, error);
+                if (tableName === 'reports') return dummyReportsData;
+                if (tableName === 'documents') return dummyDocumentsData;
+                return [];
+            }
+        }
+
+        window.saveComment = async function (commentText) {
+            if (!CURRENT_CLIENT_ID) throw new Error("Client ID not available. Authentication required.");
+
+            const payload = {
+                text: commentText,
+                timestamp: new Date().toISOString(),
+                client_id: CURRENT_CLIENT_ID
+            };
+
+            const {
+                error
+            } = await supabase
+                .from('comments')
+                .insert([payload]);
+
+            if (error) {
+                console.error("Supabase Comment Save Error:", error);
+                throw new Error(`Failed to save comment.`);
+            }
+        };
+
+        window.loadComments = async function () {
+            if (!CURRENT_CLIENT_ID) return [];
+
+            try {
+                const {
+                    data,
+                    error
+                } = await supabase
+                    .from('comments')
+                    .select('id,text,timestamp')
+                    .eq('client_id', CURRENT_CLIENT_ID)
+                    .order('timestamp', {
+                        ascending: false
+                    });
+
+                if (error) {
+                    console.error("Supabase Comment Load Error:", error);
+                    throw new Error(`Failed to load comments: ${error.message}.`);
+                }
+
+                return data;
+            } catch (e) {
+                console.error("Error loading comments:", e);
+                throw e;
+            }
+        };
+
+        window.saveClientRequest = async function (requestData) {
+            if (!CURRENT_CLIENT_ID) throw new Error("Client ID not available. Authentication required.");
+
+            const cleanedPayload = {
+                client_name: requestData['client-name'],
+                client_email: requestData['client-email'],
+                goods_type: requestData['goods-type'],
+                origin_area: requestData['origin-area'],
+                destination_area: requestData['destination-area'],
+                trucks_needed: requestData['trucks-needed'],
+                unsure_trucks: requestData['unsure-trucks'],
+                timestamp: new Date().toISOString(),
+                client_id: CURRENT_CLIENT_ID
+            };
+
+            const {
+                error
+            } = await supabase
+                .from('client_requests')
+                .insert([cleanedPayload]);
+
+            if (error) {
+                console.error("Supabase Request Save Error:", error);
+                throw new Error(`Failed to save client request.`);
+            }
+        };
+
+        // --- NEW REAL-TIME NOTIFICATIONS FOR REPORTS ---
+        
+        // Function to show notification popup
+        function showNotification(title, message, type = 'info', actions = []) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification-popup';
+            
+            // Set icon based on type
+            let icon = '📄';
+            if (type === 'success') icon = '✅';
+            if (type === 'warning') icon = '⚠️';
+            if (type === 'error') icon = '❌';
+            
+            // Create notification content
+            notification.innerHTML = `
+                <div class="notification-icon">${icon}</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                    ${actions.length > 0 ? `
+                        <div class="notification-actions">
+                            ${actions.map(action => 
+                                `<button class="notification-btn ${action.type}" onclick="${action.onclick}">${action.text}</button>`
+                            ).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+                <button class="notification-close" onclick="this.parentElement.remove()">×</button>
+            `;
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Show with animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto remove after 10 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        if (notification.parentElement) {
+                            notification.remove();
+                        }
+                    }, 300);
+                }
+            }, 10000);
+        }
+
+        // Function to setup real-time subscription for reports
+        function setupRealTimeReports() {
+            if (!CURRENT_CLIENT_ID) {
+                console.warn("Cannot setup real-time reports: No client ID");
+                return;
+            }
+            
+            // Subscribe to INSERT events on the reports table for this client
+            const subscription = supabase
+                .channel('reports-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'reports',
+                        filter: `client_id=eq.${CURRENT_CLIENT_ID}`
+                    },
+                    (payload) => {
+                        console.log('New report received!', payload);
+                        
+                        // Show notification
+                        showNotification(
+                            'New Report Available',
+                            `A new report "${payload.new.name}" has been uploaded to your account.`,
+                            'success',
+                            [
+                                {
+                                    text: 'View Reports',
+                                    type: 'view',
+                                    onclick: "showFeature('reports'); document.querySelector('.notification-popup').remove();"
+                                },
+                                {
+                                    text: 'Dismiss',
+                                    type: 'dismiss',
+                                    onclick: "this.parentElement.parentElement.parentElement.remove();"
+                                }
+                            ]
+                        );
+                        
+                        // Update notification badge
+                        const currentCount = parseInt(localStorage.getItem('unreadReportsCount') || '0');
+                        localStorage.setItem('unreadReportsCount', (currentCount + 1).toString());
+                        updateNotificationBadge();
+                        
+                        // If we're currently on the reports page, refresh it
+                        if (document.querySelector('.content h2')?.textContent === '📑 Financial Reports') {
+                            renderReportsPage(elements.content);
+                        }
+                    }
+                )
+                .subscribe();
+            
+            console.log("Real-time reports subscription established");
+            
+            // Return subscription for cleanup if needed
+            return subscription;
+        }
+
+        // --- ENHANCED RENDER FUNCTIONS ---
+
+        function renderHomePage(container) {
+            container.innerHTML = `
+                <h2 style="color: var(--primary-color); text-align: center; margin-bottom: 20px;">Welcome, Client! 👋</h2>
+                <p style="text-align: center; font-size: 1.2em; max-width: 800px; margin: 0 auto 40px;">Use the menu to navigate through your account and explore our comprehensive logistics solutions.</p>
+                
+                <div class="card-section">
+                    <h2 class="section-title">Our Core Strengths</h2>
+                    <img src="https://vanmotz.com/wp-content/uploads/2024/07/cropped-vanmologo-300x300.png" alt="Logo" class="rotate-3d">
+
+                    <div class="card-container">
+                        <div class="card">
+                            <div class="card-icon">🤝</div>
+                            <h3>A Trusted Business Partner</h3>
+                            <p>We've built a strong reputation by consistently delivering reliable and secure solutions to our clients. Our unwavering commitment to excellence is what earns us trust and confidence across various industries. Your success is our mission.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">🌍</div>
+                            <h3>Extensive Regional Reach</h3>
+                            <p>Operating from Dar es Salaam, we are a key logistics hub for Eastern and Central Africa. With a powerful fleet of over 100 trucks, we handle cross-border transport efficiently, linking businesses to critical markets in countries like Zambia, DR Congo, Rwanda, and Uganda. We make regional trade seamless.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">👥</div>
+                            <h3>An Experienced and Dedicated Team</h3>
+                            <p>Our greatest asset is our team of highly skilled professionals. From expert drivers to logistics specialists, we're all dedicated to providing exceptional service. Their collective knowledge helps us solve complex logistical challenges and guarantees the secure, timely delivery of your goods, providing you with total peace of mind.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vanmo Map Section -->
+                <div class="vanmo-map-section">
+                    <h2 class="section-title">Our Regional Presence</h2>
+                    <img src="https://vanmotz.com/wp-content/uploads/2024/07/map2-1536x1536.png" alt="Vanmo Regional Map" class="vanmo-map">
+                    <p style="max-width: 800px; margin: 20px auto;">Vanmo Logistics operates across East and Central Africa, connecting businesses to key markets through our extensive network of routes and partners.</p>
+                </div>
+                
+                <!-- Partners Section on Home Page -->
+                <div class="partners-section">
+                    <div class="partners-container">
+                        <h2 class="section-title">Our Trusted Partners</h2>
+                        <p class="partners-intro">Vanmo Logistics collaborates with a network of trusted partners across East and Central Africa to deliver comprehensive logistics solutions.</p>
+                        
+                        <div class="partners-grid">
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/nova-esperenca-.png" alt="Nova Esperança" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Nova Esperança</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client2.png" alt="Partner 2" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 2</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client3.png" alt="Partner 3" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 3</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client4.png" alt="Partner 4" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 4</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client5.png" alt="Partner 5" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 5</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client6.png" alt="Partner 6" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 6</p>
+                            </div>
+                            <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://vanmotz.com/wp-content/uploads/2024/08/client7.png" alt="Partner 7" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 7</p>
+                            </div>
+                             <div class="partner-item">
+                                <div class="partner-logo-container">
+                                    <img src="https://www.crdbbank.co.tz/storage/app/media/images/logo.svg" alt="Partner 8" class="partner-logo">
+                                </div>
+                                <p class="partner-name">Partner 8</p>
+                            </div>
+                        </div>
+                        
+                        <div class="partners-info">
+                            <h3>Strategic Partnerships</h3>
+                            <p>Our network of partners enables us to provide end-to-end logistics solutions across East and Central Africa. These strategic collaborations allow us to:</p>
+                            <ul>
+                                <li>Extend our service coverage to remote areas</li>
+                                <li>Provide specialized handling for various cargo types</li>
+                                <li>Ensure compliance with local regulations in different countries</li>
+                                <li>Offer competitive pricing through economies of scale</li>
+                                <li>Maintain high service standards across our network</li>
+                            </ul>
+                            
+                            <p>If you're interested in becoming a Vanmo Logistics partner, please contact our partnership team at <a href="mailto:partnerships@vanmotz.com">partnerships@vanmotz.com</a>.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Quick Access Section -->
+                <div class="quick-access">
+                    <h2 class="section-title">Quick Access</h2>
+                    <div class="quick-access-grid">
+                        <div class="quick-access-card" onclick="showFeature('upload-documents')">
+                            <div class="quick-access-icon">📤</div>
+                            <h3>Upload Documents</h3>
+                            <p>Upload your documents securely</p>
+                        </div>
+                        
+                        <div class="quick-access-card" onclick="showFeature('client-request')">
+                            <div class="quick-access-icon">🚚</div>
+                            <h3>Request Service</h3>
+                            <p>Submit a new transportation request</p>
+                        </div>
+                        
+                        <div class="quick-access-card" onclick="showFeature('documents')">
+                            <div class="quick-access-icon">📁</div>
+                            <h3>Documents</h3>
+                            <p>Access your project documents</p>
+                        </div>
+                        
+                        <div class="quick-access-card" onclick="showFeature('contact')">
+                            <div class="quick-access-icon">📞</div>
+                            <h3>Contact Support</h3>
+                            <p>Get in touch with our customer service team</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Upload Documents Page
+        function renderUploadDocumentsPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2 class="section-title">Upload Documents</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 30px;">Upload your documents securely. Maximum file size is 7MB.</p>
+                
+                <div class="upload-section">
+                    <div class="upload-container">
+                        <div class="upload-form">
+                            <form id="upload-form">
+                                <label for="document-file">Select Document</label>
+                                <input type="file" id="document-file" name="document-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                                <div class="file-info">
+                                    <p>Supported formats: PDF, DOC, DOCX, JPG, JPEG, PNG</p>
+                                    <p class="file-size-warning">Maximum file size: 7MB</p>
+                                </div>
+                                
+                                <div class="upload-actions" id="upload-actions" style="display: none;">
+                                    <button type="button" class="cancel-btn" id="cancel-upload">Cancel</button>
+                                    <button type="button" class="confirm-btn" id="confirm-upload">Confirm Upload</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="uploaded-files">
+                            <h3>Recently Uploaded Files</h3>
+                            <p>Your uploaded files will appear here.</p>
+                            <div id="uploaded-files-list"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners for file upload
+            const fileInput = document.getElementById('document-file');
+            const uploadActions = document.getElementById('upload-actions');
+            const cancelBtn = document.getElementById('cancel-upload');
+            const confirmBtn = document.getElementById('confirm-upload');
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Check file size (7MB = 7 * 1024 * 1024 bytes)
+                    const maxSize = 7 * 1024 * 1024;
+                    if (file.size > maxSize) {
+                        alert('File size exceeds 7MB limit. Please choose a smaller file.');
+                        fileInput.value = '';
+                        uploadActions.style.display = 'none';
+                        return;
+                    }
+                    
+                    selectedFile = file;
+                    uploadActions.style.display = 'flex';
+                }
+            });
+            
+            cancelBtn.addEventListener('click', function() {
+                fileInput.value = '';
+                uploadActions.style.display = 'none';
+                selectedFile = null;
+            });
+            
+            confirmBtn.addEventListener('click', function() {
+                if (selectedFile) {
+                    // In a real application, you would upload the file to a server
+                    // For this demo, we'll simulate the upload process
+                    simulateFileUpload(selectedFile);
+                }
+            });
+        }
+        
+        function simulateFileUpload(file) {
+            // Show loading state
+            const confirmBtn = document.getElementById('confirm-upload');
+            const originalText = confirmBtn.textContent;
+            confirmBtn.textContent = 'Uploading...';
+            confirmBtn.disabled = true;
+            
+            // Simulate upload process
+            setTimeout(() => {
+                // Reset button
+                confirmBtn.textContent = originalText;
+                confirmBtn.disabled = false;
+                
+                // Show success message
+                elements.successMessage.textContent = 'Upload successful!';
+                elements.successMessage.style.display = 'block';
+                
+                // Hide success message after 2 seconds
+                setTimeout(() => {
+                    elements.successMessage.style.display = 'none';
+                }, 2000);
+                
+                // Reset form
+                document.getElementById('upload-form').reset();
+                document.getElementById('upload-actions').style.display = 'none';
+                selectedFile = null;
+                
+                // Add file to uploaded files list
+                addFileToList(file);
+                
+            }, 1500);
+        }
+        
+        function addFileToList(file) {
+            const uploadedFilesList = document.getElementById('uploaded-files-list');
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-list-item';
+            fileItem.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg-color); border-radius: 8px; margin-bottom: 10px;">
+                    <div>
+                        <strong>${file.name}</strong>
+                        <p style="margin: 5px 0 0; font-size: 0.9em; color: var(--text-color);">
+                            ${formatFileSize(file.size)} • ${new Date().toLocaleDateString()}
+                        </p>
+                    </div>
+                    <span style="color: var(--success-color);">✓ Uploaded</span>
+                </div>
+            `;
+            uploadedFilesList.prepend(fileItem);
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Services Page
+        function renderServicesPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2 class="section-title">Our Services</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 30px;">Comprehensive logistics solutions tailored to your business needs across East and Central Africa.</p>
+                
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">🚚</div>
+                        <h3>Road Freight</h3>
+                        <p>Reliable road transportation across East and Central Africa with our fleet of 100+ trucks.</p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">📦</div>
+                        <h3>Warehousing</h3>
+                        <p>Secure storage solutions with inventory management and distribution services.</p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">🔄</div>
+                        <h3>Supply Chain Management</h3>
+                        <p>End-to-end logistics solutions to optimize your supply chain efficiency.</p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">📄</div>
+                        <h3>Customs Clearance</h3>
+                        <p>Expert handling of customs documentation and clearance procedures.</p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">🚢</div>
+                        <h3>Cross-Border Logistics</h3>
+                        <p>Seamless cross-border transportation with knowledge of regional regulations.</p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">📱</div>
+                        <h3>Real-Time Tracking</h3>
+                        <p>Monitor your shipments in real-time with our advanced tracking system.</p>
+                    </div>
+                </div>
+                
+                <div class="content-section" style="margin-top: 40px;">
+                    <h3>Why Choose Vanmo Logistics?</h3>
+                    <ul>
+                        <li>Over 20 years of experience in East African logistics</li>
+                        <li>Fleet of 100+ modern trucks</li>
+                        <li>Expert knowledge of regional regulations and routes</li>
+                        <li>24/7 customer support</li>
+                        <li>Real-time shipment tracking</li>
+                        <li>Competitive pricing with no hidden costs</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        async function renderDocumentsPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>📁 Project Documents</h2>
+                <p>Here you can find all important project documents. Select item(s) below and click the red button to **permanently delete**.</p>
+                <div class="loader"></div>
+            `;
+            const documents = await fetchData('documents');
+            markCategoryAsRead('documents'); 
+
+            let fileListHTML = '<ul class="file-list" id="documents-list">';
+            if (documents.length === 0) {
+                fileListHTML += '<li>No documents found.</li>';
+            } else {
+                documents.forEach(doc => {
+                    fileListHTML += `
+                        <li>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" data-item-id="${doc.id}" style="width: auto;">
+                                <span>${doc.name}</span>
+                            </div>
+                            <div>
+                                <a href="${doc.downloadUrl}" class="download-btn" download>Download</a>
+                            </div>
+                        </li>
+                    `;
+                });
+            }
+            fileListHTML += '</ul>';
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>📁 Project Documents</h2>
+                <p>Here you can find all important project documents. Select item(s) below and click the red button to **permanently delete**.</p>
+                ${fileListHTML}
+                <button class="delete-selected-btn" onclick="deleteSelectedItems('documents')">Permanently Delete Selected Documents</button>
+            `;
+        }
+
+        async function renderReportsPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>📑 Financial Reports</h2>
+                <p>Download the latest financial reports. Select item(s) below and click the red button to **permanently delete**.</p>
+                <div class="loader"></div>
+            `;
+            const reports = await fetchData('reports');
+            markCategoryAsRead('reports');
+
+            let fileListHTML = '<ul class="file-list" id="reports-list">';
+            if (reports.length === 0) {
+                fileListHTML += '<li>No reports found.</li>';
+            } else {
+                reports.forEach(report => {
+                    fileListHTML += `
+                        <li>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" data-item-id="${report.id}" style="width: auto;">
+                                <span>${report.name}</span>
+                            </div>
+                            <div>
+                                <a href="${report.downloadUrl}" class="download-btn" download>Download</a>
+                            </div>
+                        </li>
+                    `;
+                });
+            }
+            fileListHTML += '</ul>';
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>📑 Financial Reports</h2>
+                <p>Download the latest financial reports. Select item(s) below and click the red button to **permanently delete**.</p>
+                ${fileListHTML}
+                <button class="delete-selected-btn" onclick="deleteSelectedItems('reports')">Permanently Delete Selected Reports</button>
+            `;
+        }
+
+        async function renderCommentsPage(container) {
+            let comments = [];
+            try {
+                comments = await window.loadComments();
+            } catch (e) {
+                console.error(e);
+                comments = [{
+                    id: -1,
+                    text: `Error loading comments: ${e.message}`,
+                    timestamp: new Date().toISOString()
+                }];
+            }
+
+            let commentsHTML = '<ul class="comments-list" id="comments-list">';
+            if (comments.length === 0) {
+                commentsHTML += '<li>No comments yet.</li>';
+            } else {
+                comments.forEach(comment => {
+                    const commentId = comment.id || -1;
+                    commentsHTML += `
+                        <li style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p>${comment.text}</p>
+                                <small>Submitted: ${new Date(comment.timestamp).toLocaleString()}</small>
+                            </div>
+                            ${commentId !== -1 ? `<button class="delete-btn" onclick="deleteComment(this, ${commentId})">Delete</button>` : ''}
+                        </li>
+                    `;
+                });
+            }
+            commentsHTML += '</ul>';
+
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>💬 Comments & Requests</h2>
+                <p>Please use the form below to leave us a message. You can **permanently delete** individual comments using the red button next to them.</p>
+
+                <form class="comment-form" id="feedback-form">
+                    <textarea id="feedback-text" placeholder="Type your comment here..." required></textarea>
+                    <button type="submit">Submit Comment</button>
+                </form>
+
+                <h3>Recent Comments (Your Own)</h3>
+                <div id="comments-section">
+                    ${commentsHTML}
+                </div>
+
+                <button id="delete-all-comments-btn" class="delete-selected-btn">Clear All Comments</button>
+            `;
+            container.querySelector('#feedback-form').addEventListener('submit', submitFeedback);
+            container.querySelector('#delete-all-comments-btn').addEventListener('click', deleteAllComments);
+        }
+
+        async function submitFeedback(event) {
+            event.preventDefault();
+            const text = document.getElementById('feedback-text').value;
+
+            if (!text.trim()) {
+                alert('Please enter a comment before submitting.');
+                return;
+            }
+            if (!CURRENT_CLIENT_ID) {
+                alert('Authentication required to submit a comment.');
+                return;
+            }
+
+            try {
+                await window.saveComment(text);
+
+                elements.successMessage.textContent = `Your comment has been submitted successfully!`;
+                elements.successMessage.style.display = 'block';
+                setTimeout(() => {
+                    elements.successMessage.style.display = 'none';
+                }, 2000);
+
+                document.getElementById('feedback-text').value = '';
+
+                renderCommentsPage(elements.content);
+
+            } catch (error) {
+                alert(`An error occurred during submission. Please try again.`);
+                console.error('Submission failed:', error);
+            }
+        }
+
+        function renderClientRequestPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>🚚 Client Request</h2>
+                <p>Please fill out the form below to submit a transportation request. We will get back to you as soon as possible with a quote.</p>
+                <form class="client-request-form" id="client-request-form">
+                    <label for="client-name">Your Full Name</label>
+                    <input type="text" id="client-name" name="client-name" placeholder="John Doe" required>
+
+                    <label for="client-email">Email Address</label>
+                    <input type="email" id="client-email" name="client-email" placeholder="john.doe@example.com" required>
+
+                    <label for="goods-type">Types of Goods to Transit</label>
+                    <input type="text" id="goods-type" name="goods-type" placeholder="e.g., Cement, Machinery, Raw Materials" required>
+
+                    <label for="origin-area">Origin Area</label>
+                    <input type="text" id="origin-area" name="origin-area" placeholder="e.g., Dar es Salaam, Tanzania" required>
+
+                    <label for="destination-area">Destination Area</label>
+                    <input type="text" id="destination-area" name="destination-area" placeholder="e.g., Lubumbashi, DR Congo" required>
+
+                    <label for="trucks-needed">Amount of Trucks Needed</label>
+                    <input type="number" id="trucks-needed" name="trucks-needed" min="1" placeholder="e.g., 5">
+
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="unsure-trucks" name="unsure-trucks">
+                        <label for="unsure-trucks">I'm not sure, please advise</label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit">Submit Request</button>
+                        <button type="button" class="print-btn" onclick="printRequest()" style="display: none;">Print Request</button>
+                    </div>
+                </form>
+
+                `;
+
+            document.getElementById('client-request-form').addEventListener('submit', submitClientRequest);
+            document.getElementById('unsure-trucks').addEventListener('change', toggleTrucksInput);
+        }
+
+        function toggleTrucksInput(event) {
+            const trucksInput = document.getElementById('trucks-needed');
+            if (event.target.checked) {
+                trucksInput.removeAttribute('required');
+                trucksInput.disabled = true;
+                trucksInput.value = '';
+            } else {
+                trucksInput.setAttribute('required', 'required');
+                trucksInput.disabled = false;
+            }
+        }
+
+        async function submitClientRequest(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+
+            const unsure = formData.get('unsure-trucks') === 'on';
+
+            if (!unsure && (!formData.get('trucks-needed') || parseInt(formData.get('trucks-needed')) < 1)) {
+                alert('Please enter a valid number of trucks or select "I\'m not sure".');
+                return;
+            }
+            if (!CURRENT_CLIENT_ID) {
+                alert('Authentication required to submit a request.');
+                return;
+            }
+
+            const dataObj = Object.fromEntries(formData.entries());
+
+            dataObj['unsure-trucks'] = unsure;
+
+            const trucksValue = formData.get('trucks-needed');
+            dataObj['trucks-needed'] = unsure ? null : (trucksValue ? parseInt(trucksValue) : null);
+
+            try {
+                await window.saveClientRequest(dataObj);
+                console.log('Successfully sent client request to Supabase:', dataObj);
+
+                const localDisplayData = {
+                    ...dataObj
+                };
+                if (localDisplayData['trucks-needed'] === null) {
+                    localDisplayData['trucks-needed'] = 'Unsure';
+                }
+                clientRequestData = localDisplayData;
+
+            } catch (err) {
+                alert('An error occurred during submission. Please check the console (F12) for details.');
+                console.error('Submission failed:', err);
+                return;
+            }
+
+            elements.successMessage.textContent = 'Your request has been sent successfully!';
+            elements.successMessage.style.display = 'block';
+
+            displayPrintableSummary();
+
+            setTimeout(() => {
+                elements.successMessage.style.display = 'none';
+            }, 2000);
+
+            form.reset();
+        }
+
+        function displayPrintableSummary() {
+            const formContainer = document.getElementById('client-request-form');
+            if (formContainer) {
+                formContainer.style.display = 'none';
+            }
+
+            const existingSummary = elements.content.querySelector('.print-summary');
+            if (existingSummary) {
+                existingSummary.remove();
+            }
+
+            let summaryHTML = `
+                <div class="print-summary">
+                    <h3>Client Request Summary</h3>
+                    <p><strong>Full Name:</strong> ${clientRequestData['client-name'] || 'N/A'}</p>
+                    <p><strong>Email:</strong> ${clientRequestData['client-email'] || 'N/A'}</p>
+                    <p><strong>Types of Goods:</strong> ${clientRequestData['goods-type'] || 'N/A'}</p>
+                    <p><strong>Origin Area:</strong> ${clientRequestData['origin-area'] || 'N/A'}</p>
+                    <p><strong>Destination Area:</strong> ${clientRequestData['destination-area'] || 'N/A'}</p>
+                    <p><strong>Trucks Needed:</strong> ${clientRequestData['trucks-needed'] || 'Unsure'}</p>
+                    <small>Printed: ${new Date().toLocaleString()}</small>
+                </div>
+            `;
+
+            const h2 = elements.content.querySelector('h2');
+            h2.insertAdjacentHTML('afterend', summaryHTML);
+
+            document.querySelector('.print-summary').style.display = 'block';
+
+            const printButton = document.querySelector('.client-request-form .print-btn');
+            const submitButton = document.querySelector('.client-request-form button[type="submit"]');
+
+            if (printButton) {
+                printButton.style.display = 'inline-block';
+            }
+            if (submitButton) {
+                submitButton.style.display = 'none';
+            }
+        }
+
+        function printRequest() {
+            window.print();
+        }
+
+        // News/Blog Page
+        function renderNewsPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2 class="section-title">News & Updates</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 30px;">Stay informed with the latest news from Vanmo Logistics and the logistics industry.</p>
+                
+                <div class="news-grid">
+                    <div class="news-card">
+                        <img src="https://vanmotz.com/wp-content/uploads/2024/07/11-copy-1920x950.jpg" alt="New Warehouse" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">December 5, 2023</div>
+                            <h3>Expansion: New Warehouse in Dar es Salaam</h3>
+                            <p>We're excited to announce the opening of our new 10,000 sqm warehouse facility in Dar es Salaam, increasing our storage capacity by 40%.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="news-card">
+                        <img src="https://vanmotz.com/wp-content/uploads/2024/02/pexels-sascha-hormel-1095814-e1706866638779-1-1920x950.jpg" alt="Sustainability" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">November 20, 2023</div>
+                            <h3>Commitment to Sustainable Logistics</h3>
+                            <p>Vanmo Logistics is implementing new eco-friendly practices across our operations to reduce our carbon footprint.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="news-card">
+                        <img src="https://via.placeholder.com/600x400" alt="Industry Awards" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">October 15, 2023</div>
+                            <h3>Industry Recognition: Best Logistics Provider 2023</h3>
+                            <p>We're proud to have been awarded "Best Logistics Provider in East Africa" at the 2023 Regional Business Awards.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Contact Page
+        function renderContactPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2 class="section-title">Contact Us</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 30px;">Get in touch with our team for any inquiries or support.</p>
+                
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>Contact Information</h3>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <div>
+                                <p><strong>Email</strong></p>
+                                <p>info@vanmotz.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <div>
+                                <p><strong>Phone</strong></p>
+                                <p>+255 22 213 0505</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📍</div>
+                            <div>
+                                <p><strong>Address</strong></p>
+                                <p>P.O.Box 80698, Dar es Salaam, Tanzania</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">🕒</div>
+                            <div>
+                                <p><strong>Business Hours</strong></p>
+                                <p>Monday - Friday: 8:00 AM - 6:00 PM</p>
+                                <p>Saturday: 9:00 AM - 1:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="client-request-form">
+                        <h3>Send us a Message</h3>
+                        <form id="contact-form">
+                            <label for="contact-name">Your Name</label>
+                            <input type="text" id="contact-name" required>
+                            
+                            <label for="contact-email">Email Address</label>
+                            <input type="email" id="contact-email" required>
+                            
+                            <label for="contact-subject">Subject</label>
+                            <input type="text" id="contact-subject" required>
+                            
+                            <label for="contact-message">Message</label>
+                            <textarea id="contact-message" rows="5" required></textarea>
+                            
+                            <div class="form-actions">
+                                <button type="submit">Send Message</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('contact-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Thank you for your message! We will get back to you soon.');
+                this.reset();
+            });
+        }
+
+        function renderSettingsPage(container) {
+            container.innerHTML = `
+                <button class="back-btn" onclick="resetHome()">← Back</button>
+                <h2>⚙ Settings</h2>
+                <div class="content-section">
+                    <h3>Theme Settings</h3>
+                    <div class="theme-options">
+                        <span>Dark Mode</span>
+                        <label class="theme-toggle-switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            `;
+
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.checked = localStorage.getItem('theme') === 'dark';
+            document.body.classList.toggle('dark-mode', themeToggle.checked);
+
+            themeToggle.addEventListener('change', (event) => {
+                if (event.target.checked) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+        }
+
+        // --- Main Controller and Event Handlers ---
+
+        function showFeature(page) {
+            closeSidebar();
+            elements.content.classList.remove('fadeIn');
+            elements.content.style.opacity = '0';
+
+            if (page === 'client-request') {
+                elements.content.classList.add('client-request-page');
+            } else {
+                elements.content.classList.remove('client-request-page');
+            }
+
+            setTimeout(() => {
+                switch (page) {
+                    case 'home':
+                        renderHomePage(elements.content);
+                        break;
+                    case 'documents':
+                        renderDocumentsPage(elements.content);
+                        break;
+                    case 'upload-documents':
+                        renderUploadDocumentsPage(elements.content);
+                        break;
+                    case 'reports':
+                        renderReportsPage(elements.content);
+                        break;
+                    case 'comments':
+                        renderCommentsPage(elements.content);
+                        break;
+                    case 'client-request':
+                        renderClientRequestPage(elements.content);
+                        break;
+                    case 'services':
+                        renderServicesPage(elements.content);
+                        break;
+                    case 'news':
+                        renderNewsPage(elements.content);
+                        break;
+                    case 'contact':
+                        renderContactPage(elements.content);
+                        break;
+                    case 'settings':
+                        renderSettingsPage(elements.content);
+                        break;
+                    default:
+                        renderHomePage(elements.content);
+                        break;
+                }
+                elements.content.classList.add('fadeIn');
+            }, 300);
+        }
+
+        function resetHome() {
+            showFeature('home');
+        }
+
+        function handleScroll() {
+            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                elements.backToTopBtn.style.display = 'block';
+            } else {
+                elements.backToTopBtn.style.display = 'none';
+            }
+        }
+        
+        // --- TEXT ANIMATION LOGIC ---
+        const rotatingTexts = [
+            "Your reliable partner in regional logistics and transportation.",
+            "We connect East and Central Africa.",
+            "Timely, secure, and efficient delivery.",
+            "100+ trucks serving your cross-border needs."
+        ];
+        let textIndex = 0;
+        const fadeDuration = 1000;
+        const pauseTime = 3000;
+
+        const animatedTextElement = document.getElementById('animated-text');
+        
+        function animateTextCycle() {
+            if (!animatedTextElement) return;
+
+            const currentText = rotatingTexts[textIndex];
+
+            animatedTextElement.textContent = currentText;
+            animatedTextElement.style.opacity = '1';
+
+            setTimeout(() => {
+                animatedTextElement.style.opacity = '0';
+
+                setTimeout(() => {
+                    textIndex = (textIndex + 1) % rotatingTexts.length;
+                    animateTextCycle();
+                }, fadeDuration);
+
+            }, pauseTime);
+        }
+
+        function startTextAnimation() {
+            if (animatedTextElement) {
+                animatedTextElement.style.transition = `opacity ${fadeDuration / 1000}s ease-in-out`;
+                setTimeout(animateTextCycle, 2000);
+            }
+        }
+
+        // --- Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeClientIdentity();
+
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+            
+            await setInitialUnreadCounts();
+
+            resetHome();
+            elements.openBtn.addEventListener('click', toggleSidebar);
+            elements.closeBtn.addEventListener('click', closeSidebar);
+            window.addEventListener('scroll', handleScroll);
+
+            window.addEventListener('resize', () => {
+                if (elements.sidebar.style.width !== '0px') {
+                    toggleSidebar();
+                }
+            });
+
+            document.querySelectorAll('.sidebar a').forEach(link => {
+                link.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const page = event.target.dataset.page;
+                    if (page) {
+                        showFeature(page);
+                    }
+                });
+            });
+            
+            // Start text animation
+            startTextAnimation();
+            
+            // Setup real-time reports subscription
+            setupRealTimeReports();
+        });
+    </script>
+</body>
+</html>

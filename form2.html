@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Officer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .form-container {
+            transition: all 0.5s ease-in-out;
+            transform-origin: center;
+        }
+        .hidden-form {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-blue-600 flex items-center justify-center min-h-screen p-4">
+
+    <div class="form-container w-full max-w-sm p-8 space-y-6 bg-white rounded-xl shadow-2xl">
+
+        <h1 id="form-heading" class="text-3xl font-bold text-center text-blue-800">Documentation Officer</h1>
+        <p id="form-message" class="text-sm text-center min-h-[20px]"></p>
+
+        <form id="login-form" class="space-y-4">
+            <div>
+                <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="login-email" name="login-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <div>
+                <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="login-password" name="login-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                Log In
+            </button>
+            <p class="mt-4 text-center text-sm text-gray-600">
+                <a href="#" id="forgot-password" class="font-medium text-blue-600 hover:text-blue-500">Forgot password?</a>
+            </p>
+            <p class="mt-4 text-center text-sm text-gray-600">
+                Don't have an account? <a href="#" id="show-register" class="font-medium text-blue-600 hover:text-blue-500">Register here</a>.
+            </p>
+        </form>
+
+        <form id="register-form" class="space-y-4 hidden-form">
+            <div>
+                <label for="firstName" class="block text-sm font-medium text-gray-700">First Name</label>
+                <input type="text" id="firstName" name="firstName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <div>
+                <label for="lastName" class="block text-sm font-medium text-gray-700">Last Name</label>
+                <input type="text" id="lastName" name="lastName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="email" name="email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="password" name="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <div>
+                <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                <input type="password" id="confirm-password" name="confirm-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+            </div>
+            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                Register
+            </button>
+            <p class="mt-4 text-center text-sm text-gray-600">
+                Already have an account? <a href="#" id="show-login" class="font-medium text-blue-600 hover:text-blue-500">Log in here</a>.
+            </p>
+        </form>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Supabase Client Initialization ---
+            const SUPABASE_URL = 'https://uemnewipnevgcjqhtbln.supabase.co';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlbW5ld2lwbmV2Z2NqcWh0YmxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkzNDk0NzMsImV4cCI6MjA3NDkyNTQ3M30.70vzV5Bm19koMhzilApYz6n2VMlHYTAAoLCurOtCAiU';
+            
+            const { createClient } = supabase;
+            const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            // -------------------------------------
+            
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const formHeading = document.getElementById('form-heading');
+            const formMessage = document.getElementById('form-message');
+            const showRegisterLink = document.getElementById('show-register');
+            const showLoginLink = document.getElementById('show-login');
+
+            function showMessage(message, isError) {
+                formMessage.textContent = message;
+                formMessage.className = isError 
+                    ? 'text-sm text-center min-h-[20px] text-red-500 font-medium' 
+                    : 'text-sm text-center min-h-[20px] text-green-600 font-medium';
+            }
+
+            function toggleForms() {
+                const isLoginFormVisible = !loginForm.classList.contains('hidden-form');
+                if (isLoginFormVisible) {
+                    loginForm.classList.add('hidden-form');
+                    registerForm.classList.remove('hidden-form');
+                    formHeading.textContent = 'Register New Account';
+                    showMessage('', false); // Clear message on switch
+                } else {
+                    registerForm.classList.add('hidden-form');
+                    loginForm.classList.remove('hidden-form');
+                    formHeading.textContent = 'Documentation Officer';
+                    showMessage('', false); // Clear message on switch
+                }
+            }
+            
+            showRegisterLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleForms();
+            });
+
+            showLoginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleForms();
+            });
+
+            // --- Updated Login with Supabase: Uses supabase.auth.signInWithPassword() ---
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = e.target['login-email'].value;
+                const password = e.target['login-password'].value;
+                
+                showMessage('', false);
+
+                const { data, error } = await _supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password,
+                }); //
+
+                if (error) {
+                    console.error('Login error:', error.message);
+                    showMessage('Login failed. Please check your email and password.', true);
+                } else if (data.session) {
+                    showMessage('Login successful! Welcome back.', false);
+                    // Redirect to officer.html on successful login
+                    window.location.href = 'officer.html';
+                } else {
+                    // Fallback for non-session errors (e.g., email not confirmed)
+                    showMessage('Authentication failed. Check your email for a confirmation link or try again.', true);
+                }
+            });
+            // --------------------------------------------------------------------------
+
+            // --- Updated Registration with Supabase: Uses supabase.auth.signUp() ---
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const firstName = e.target['firstName'].value;
+                const lastName = e.target['lastName'].value;
+                const email = e.target['email'].value;
+                const password = e.target['password'].value;
+                const confirmPassword = e.target['confirm-password'].value;
+
+                if (password !== confirmPassword) {
+                    showMessage('Passwords do not match.', true);
+                    return;
+                }
+                
+                showMessage('', false);
+
+                const { data, error } = await _supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        // Stores first and last name in the user's raw_user_meta_data column
+                        data: {
+                            first_name: firstName,
+                            last_name: lastName,
+                        }
+                    }
+                }); //
+
+                if (error) {
+                    console.error('Registration error:', error.message);
+                    showMessage(`Registration failed: ${error.message}`, true);
+                } else if (data.user && data.session) {
+                    // Session is returned if "Confirm email" is disabled in Supabase settings
+                    showMessage('Registration successful! Please log in.', false);
+                    toggleForms();
+                } else if (data.user) {
+                    // Session is null if "Confirm email" is enabled (default)
+                    showMessage('Registration successful! Please check your email to confirm your account before logging in.', false);
+                    toggleForms();
+                } else {
+                    showMessage('Registration failed. Please try again.', true);
+                }
+            });
+            // ----------------------------------------------------------------------
+        });
+    </script>
+</body>
+</html>
